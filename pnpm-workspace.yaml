@@ -45,7 +45,7 @@ catalog:
   "@nestjs/platform-fastify": ^12.6.0
   "@nestjs/testing": ^12.6.0
   "@mikro-orm/cli": ^7.2.11
-  "@mikro-orm/core": ^7.2.11
+  "@mikro-orm/core": ^7.2.13
   "@mikro-orm/decorators": ^7.2.11
   "@mikro-orm/migrations": ^7.2.11
   "@mikro-orm/postgresql": ^7.2.11
