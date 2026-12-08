@@ -1,11 +1,9 @@
-import type { StaffPermission, StaffRole } from "../domain/staff-access";
+import type { UserRole } from "../domain/user-role";
 
 export class UserDto {
   id!: string;
+  role!: UserRole;
   email!: string;
   userName!: string;
   avatarUrl?: string;
-  role?: StaffRole;
-  permissions?: StaffPermission[];
-  admin?: boolean;
 }

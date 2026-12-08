@@ -1,27 +1,35 @@
-import { Module } from "@nestjs/common";
-import { AuthService } from "./auth.service";
-import { UserModule } from "../user/user.module";
-import { JwtModule } from "@nestjs/jwt";
-import { AuthController } from "./auth.controller";
-import { ConfigModule, ConfigService } from "@nestjs/config";
+import { Global, Module } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { AuthDatabase } from "./auth-database";
+import { AuthGuard } from "./auth.guard";
+import { BETTER_AUTH, createBetterAuth } from "./better-auth";
 
+@Global()
 @Module({
-  imports: [
-    UserModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      global: true,
-      useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>("jwt_token"),
-        signOptions: {
-          expiresIn: "30d",
-        },
-      }),
-      inject: [ConfigService],
-    }),
+  providers: [
+    AuthDatabase,
+    AuthGuard,
+    {
+      provide: BETTER_AUTH,
+      inject: [ConfigService, AuthDatabase],
+      useFactory: (config: ConfigService, database: AuthDatabase) => {
+        const production = config.getOrThrow<boolean>("production");
+        const cookieDomain = config.get<string>("cookie_domain");
+        return createBetterAuth(database.pool, {
+          apiUrl: config.getOrThrow<string>("api_url"),
+          frontUrl: config.getOrThrow<string>("front_url"),
+          secret: config.getOrThrow<string>("better_auth_secret"),
+          trustedOrigins: config.getOrThrow<string[]>("cors_origins"),
+          google: {
+            clientId: config.get<string>("google_client_id") ?? "",
+            clientSecret: config.get<string>("google_client_secret") ?? "",
+          },
+          cookieDomain: production && cookieDomain ? cookieDomain : undefined,
+          secureCookies: production,
+        });
+      },
+    },
   ],
-  providers: [AuthService],
-  controllers: [AuthController],
-  exports: [AuthService],
+  exports: [BETTER_AUTH, AuthGuard],
 })
 export class AuthModule {}

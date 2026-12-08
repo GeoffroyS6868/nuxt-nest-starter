@@ -22,7 +22,7 @@ export class UserController {
   @UseGuards(AuthGuard)
   @Get("profile")
   async getProfile(@Request() req: AuthenticatedUserRequest) {
-    const user = await this.userService.findOneByEmail(req.user.email);
+    const user = await this.userService.findById(req.user.id);
     if (!user) {
       throw new NotFoundException("User not found");
     }

@@ -2,10 +2,9 @@ import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
 import { ValidationPipe } from "@nestjs/common";
 import { initLogger } from "evlog";
+import { ConfigService } from "@nestjs/config";
 import { AppModule } from "./app.module";
-import { resolveCorsOrigins } from "./common/environment/cors-origins";
-import { getFrontUrl } from "./common/environment/secrets";
-import cookie from "@fastify/cookie";
+import { registerAuthRoutes } from "./auth/auth.routes";
 import multipart from "@fastify/multipart";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -31,11 +30,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
 
   app.enableCors({
-    origin: resolveCorsOrigins({
-      isProduction,
-      frontUrl: getFrontUrl(),
-      extraOrigins: process.env.CORS_ORIGINS ?? "",
-    }),
+    origin: app.get(ConfigService).getOrThrow<string[]>("cors_origins"),
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
     credentials: true,
   });
@@ -47,7 +42,7 @@ async function bootstrap() {
       fileSize: 5 * 1024 * 1024,
     },
   });
-  await app.register(cookie);
+  await registerAuthRoutes(app);
 
   const port = process.env.PORT ?? 4001;
 

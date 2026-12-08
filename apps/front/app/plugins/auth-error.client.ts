@@ -1,5 +1,5 @@
 /**
- * Surfaces OAuth / auth redirect errors from `?authError=` (set by Nest Google callback).
+ * Surfaces OAuth / auth redirect errors from `?authError=` (Better Auth `errorCallbackURL` of Google sign-in).
  *
  * Do not call `useI18n()` here — vue-i18n requires a component setup instance.
  * Use `nuxtApp.$i18n` from `@nuxtjs/i18n` instead.

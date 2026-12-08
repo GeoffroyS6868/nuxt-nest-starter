@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getFrontUrl, getJwtToken } from "./secrets";
+import { getApiUrl, getBetterAuthSecret, getFrontUrl } from "./secrets";
 
-const ENV_KEYS = ["NODE_ENV", "JWT_KEY", "FRONT_URL"] as const;
+const ENV_KEYS = ["NODE_ENV", "BETTER_AUTH_SECRET", "FRONT_URL", "API_URL"] as const;
 
 describe("production secrets", () => {
   const snapshot: Partial<Record<(typeof ENV_KEYS)[number], string | undefined>> = {};
@@ -23,26 +23,26 @@ describe("production secrets", () => {
     }
   });
 
-  describe("getJwtToken", () => {
-    it("accepts a short key outside production", () => {
+  describe("getBetterAuthSecret", () => {
+    it("accepts a short secret outside production", () => {
       process.env.NODE_ENV = "development";
-      process.env.JWT_KEY = "short";
+      process.env.BETTER_AUTH_SECRET = "short";
 
-      expect(getJwtToken()).toBe("short");
+      expect(getBetterAuthSecret()).toBe("short");
     });
 
-    it("rejects a short key in production", () => {
+    it("rejects a short secret in production", () => {
       process.env.NODE_ENV = "production";
-      process.env.JWT_KEY = "change-me-in-production";
+      process.env.BETTER_AUTH_SECRET = "change-me-in-production";
 
-      expect(() => getJwtToken()).toThrow(/32 characters/);
+      expect(() => getBetterAuthSecret()).toThrow(/32 characters/);
     });
 
-    it("accepts a long key in production", () => {
+    it("accepts a long secret in production", () => {
       process.env.NODE_ENV = "production";
-      process.env.JWT_KEY = "a".repeat(32);
+      process.env.BETTER_AUTH_SECRET = "a".repeat(32);
 
-      expect(getJwtToken()).toBe("a".repeat(32));
+      expect(getBetterAuthSecret()).toBe("a".repeat(32));
     });
   });
 
@@ -59,6 +59,28 @@ describe("production secrets", () => {
       delete process.env.FRONT_URL;
 
       expect(() => getFrontUrl()).toThrow(/FRONT_URL/);
+    });
+  });
+
+  describe("getApiUrl", () => {
+    it("defaults to localhost outside production", () => {
+      process.env.NODE_ENV = "development";
+      delete process.env.API_URL;
+
+      expect(getApiUrl()).toBe("http://localhost:4001");
+    });
+
+    it("drops a trailing slash", () => {
+      process.env.API_URL = "https://api.example.com/";
+
+      expect(getApiUrl()).toBe("https://api.example.com");
+    });
+
+    it("requires API_URL in production", () => {
+      process.env.NODE_ENV = "production";
+      delete process.env.API_URL;
+
+      expect(() => getApiUrl()).toThrow(/API_URL/);
     });
   });
 });

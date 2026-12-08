@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { getApiErrorMessage } from "~/utils/apiError";
-
 const config = useRuntimeConfig();
 const toast = useToast();
 const { t } = useI18n();
@@ -31,11 +29,11 @@ onMounted(async () => {
   const user = useUser();
 
   if (user.value === undefined) {
-    const profile = await getProfile();
-    user.value = profile;
+    user.value = await getProfile();
   }
 
-  if (!user.value) {
+  // An MCP client sends a signed-in user here to sign in again: keep the form.
+  if (!user.value || isOAuthSignIn(route.query)) {
     return;
   }
 
@@ -51,38 +49,38 @@ async function onSubmit(event: Event) {
   pending.value = true;
 
   try {
-    const res = await $fetch<{ success?: boolean }>(`${config.public.apiBase}/auth/login`, {
-      method: "POST",
-      body: {
-        email: state.email.trim(),
-        password: state.password,
-      },
-      credentials: "include",
+    const { data, error } = await useAuthClient().signIn.email({
+      email: state.email.trim(),
+      password: state.password,
     });
 
-    if (res.success === true) {
-      const user = useUser();
-      user.value = await getProfile();
-      await navigateTo(safeRedirectTarget());
+    if (error) {
+      toast.add({
+        title: error.message ?? t("page.authentication.errors.loginFailed"),
+        color: "error",
+      });
       return;
     }
 
-    toast.add({
-      title: t("page.authentication.errors.loginFailed"),
-      color: "error",
-    });
-  } catch (error) {
-    toast.add({
-      title: getApiErrorMessage(error) ?? t("page.authentication.errors.loginFailed"),
-      color: "error",
-    });
+    if (followOAuthRedirect(data)) {
+      return;
+    }
+
+    const user = useUser();
+    user.value = await getProfile();
+    await navigateTo(safeRedirectTarget());
   } finally {
     pending.value = false;
   }
 }
 
-function googleLogin() {
-  window.location.href = `${config.public.apiBase}/auth/google`;
+async function googleLogin() {
+  const { origin } = window.location;
+  await useAuthClient().signIn.social({
+    provider: "google",
+    callbackURL: new URL(safeRedirectTarget(), origin).href,
+    errorCallbackURL: new URL("/?authError=google", origin).href,
+  });
 }
 </script>
 
@@ -92,7 +90,7 @@ function googleLogin() {
       <h1 class="text-2xl font-semibold">{{ $t("page.authentication.login") }}</h1>
       <p class="text-muted mt-2 mb-6 text-sm">
         {{ $t("page.authentication.noAccount") }}
-        <ULink class="text-primary" :to="$localePath('/register')">
+        <ULink class="text-primary" :to="{ path: $localePath('/register'), query: route.query }">
           {{ $t("page.authentication.register") }}
         </ULink>
       </p>
@@ -115,7 +113,7 @@ function googleLogin() {
       </form>
 
       <UButton
-        v-if="config.public.googleAuth"
+        v-if="config.public.googleAuth && !isOAuthSignIn(route.query)"
         class="mt-3"
         variant="outline"
         color="neutral"

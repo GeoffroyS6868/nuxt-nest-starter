@@ -10,6 +10,7 @@ import { RedisModule } from "./redis/redis.module";
 import { HealthModule } from "./health/health.module";
 import configuration from "./config/configuration";
 import mikroOrmConfig from "./mikro-orm.config";
+import { McpModule } from "./mcp/mcp.module";
 
 @Module({
   imports: [
@@ -26,10 +27,11 @@ import mikroOrmConfig from "./mikro-orm.config";
       ...mikroOrmConfig,
       driver: PostgreSqlDriver,
     }),
+    AuthModule,
     RedisModule,
     UserModule,
-    AuthModule,
     HealthModule,
+    McpModule,
   ],
 })
 export class AppModule {}

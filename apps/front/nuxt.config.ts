@@ -98,6 +98,8 @@ export default defineNuxtConfig({
     "/fr/login": { appLayout: "login" },
     "/register": { appLayout: "login" },
     "/fr/register": { appLayout: "login" },
+    "/oauth/consent": { appLayout: "login" },
+    "/fr/oauth/consent": { appLayout: "login" },
   },
 
   runtimeConfig: {

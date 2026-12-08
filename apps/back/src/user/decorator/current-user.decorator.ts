@@ -1,8 +1,7 @@
 import { createParamDecorator, ExecutionContext } from "@nestjs/common";
-import { UserToken } from "src/common/types/usertoken.interface";
-import { FastifyRequest } from "fastify";
+import type { AuthenticatedRequest } from "src/common/types/authenticated.interface";
 
 export const CurrentUserId = createParamDecorator((_data: unknown, context: ExecutionContext) => {
-  const request = context.switchToHttp().getRequest<FastifyRequest & { user?: UserToken }>();
+  const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
   return request.user?.id;
 });

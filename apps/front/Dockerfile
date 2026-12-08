@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
 # Monorepo context: always build from repository root (--file apps/front/Dockerfile).
-FROM node:24.22.3-alpine AS base
+FROM node:24.23.0-alpine AS base
 
 WORKDIR /app
 RUN apk upgrade --no-cache \
   && apk add --no-cache libc6-compat \
-  && npm install -g pnpm@12.23.0
+  && npm install -g pnpm@12.26.0
 
 FROM base AS deps
 
@@ -42,7 +42,7 @@ ENV NUXT_PUBLIC_API_BASE=${NUXT_PUBLIC_API_BASE}
 
 RUN pnpm run build
 
-FROM node:24.22.3-alpine AS runtime
+FROM node:24.23.0-alpine AS runtime
 
 ENV NODE_ENV=production
 ENV NITRO_HOST=0.0.0.0
