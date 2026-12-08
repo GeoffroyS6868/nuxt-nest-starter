@@ -1,10 +1,16 @@
 import { FastifyRequest } from "fastify";
-import { UserToken } from "./usertoken.interface";
+import type { UserRole } from "src/user/domain/user-role";
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  role: UserRole;
+}
 
 export interface AuthenticatedRequest extends FastifyRequest {
-  user?: UserToken;
+  user?: AuthenticatedUser;
 }
 
 export interface AuthenticatedUserRequest extends FastifyRequest {
-  user: UserToken;
+  user: AuthenticatedUser;
 }

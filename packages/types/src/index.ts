@@ -1,1 +1,1 @@
-export type { StaffPermission, StaffRole, User } from "./user";
+export type { User, UserRole } from "./user";

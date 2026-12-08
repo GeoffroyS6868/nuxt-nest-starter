@@ -27,7 +27,7 @@
       "email": "E-mail",
       "password": "Mot de passe",
       "userName": "Nom d'utilisateur",
-      "passwordHint": "Au moins 8 caractères, avec une lettre et un chiffre.",
+      "passwordHint": "Entre 8 et 100 caractères.",
       "google": "Continuer avec Google",
       "noAccount": "Pas de compte ?",
       "hasAccount": "Déjà un compte ?",
@@ -36,6 +36,24 @@
         "signupFailed": "Création du compte impossible. Essayez un autre e-mail.",
         "googleFailed": "La connexion Google a échoué. Réessayez ou utilisez e-mail et mot de passe."
       }
+    },
+    "oauthConsent": {
+      "pageTitle": "Autoriser l’accès",
+      "title": "{client} demande l’accès à votre compte",
+      "unknownClient": "Une application",
+      "redirectsTo": "Vous serez renvoyé vers",
+      "description": "Si vous l’autorisez, cette application pourra :",
+      "scopes": {
+        "mcp": "Utiliser les outils du starter en votre nom",
+        "openid": "Confirmer votre identité",
+        "profile": "Voir votre nom et votre avatar",
+        "email": "Voir votre adresse e-mail",
+        "offlineAccess": "Rester connectée jusqu’à ce que vous révoquiez l’accès"
+      },
+      "signedInAs": "Connecté en tant que {email}.",
+      "allow": "Autoriser",
+      "deny": "Refuser",
+      "failed": "Impossible d’enregistrer votre choix. Réessayez."
     }
   }
 }

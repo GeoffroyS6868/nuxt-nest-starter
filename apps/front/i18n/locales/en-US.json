@@ -27,7 +27,7 @@
       "email": "Email",
       "password": "Password",
       "userName": "Username",
-      "passwordHint": "At least 8 characters, with a letter and a number.",
+      "passwordHint": "8 to 100 characters.",
       "google": "Continue with Google",
       "noAccount": "No account?",
       "hasAccount": "Already have an account?",
@@ -36,6 +36,24 @@
         "signupFailed": "Could not create the account. Try a different email.",
         "googleFailed": "Google sign-in failed. Try again or use email and password."
       }
+    },
+    "oauthConsent": {
+      "pageTitle": "Authorize access",
+      "title": "{client} wants to access your account",
+      "unknownClient": "An application",
+      "redirectsTo": "You will be sent back to",
+      "description": "If you allow it, this application can:",
+      "scopes": {
+        "mcp": "Use the starter tools on your behalf",
+        "openid": "Confirm who you are",
+        "profile": "See your name and avatar",
+        "email": "See your email address",
+        "offlineAccess": "Stay connected until you revoke access"
+      },
+      "signedInAs": "Signed in as {email}.",
+      "allow": "Allow",
+      "deny": "Deny",
+      "failed": "Could not save your choice. Try again."
     }
   }
 }

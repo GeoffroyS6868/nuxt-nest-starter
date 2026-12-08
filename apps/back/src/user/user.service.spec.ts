@@ -8,11 +8,7 @@ import { User } from "./domain/user.entity";
 describe("UserService", () => {
   let service: UserService;
   const userRepository = {
-    findByEmail: vi.fn(),
     findById: vi.fn(),
-    findByGoogleId: vi.fn(),
-    findByEmailWithPassword: vi.fn(),
-    existsByEmail: vi.fn(),
     existsByUserName: vi.fn(),
     save: vi.fn(),
   };
@@ -26,41 +22,9 @@ describe("UserService", () => {
     service = module.get(UserService);
   });
 
-  describe("create", () => {
-    it("persists a new user", async () => {
-      userRepository.existsByEmail.mockResolvedValue(false);
-      userRepository.save.mockImplementation(async (user: User) => {
-        user.id = "user-1";
-      });
-
-      const created = await service.create({
-        email: "new@example.com",
-        password: "Password1!",
-        userName: "newbie",
-      });
-
-      expect(created.email).toBe("new@example.com");
-      expect(created.userName).toBe("newbie");
-      expect(created.password).toBeTruthy();
-      expect(userRepository.save).toHaveBeenCalled();
-    });
-
-    it("throws ConflictException when email already exists", async () => {
-      userRepository.existsByEmail.mockResolvedValue(true);
-
-      await expect(
-        service.create({
-          email: "taken@example.com",
-          password: "Password1!",
-          userName: "taken",
-        }),
-      ).rejects.toBeInstanceOf(ConflictException);
-    });
-  });
-
   describe("updateUserName", () => {
     it("updates the username when it is available", async () => {
-      const user = new User("a@b.com", "alice", "hash");
+      const user = new User("a@b.com", "alice");
       user.id = "user-1";
       userRepository.findById.mockResolvedValue(user);
       userRepository.existsByUserName.mockResolvedValue(false);
@@ -70,6 +34,17 @@ describe("UserService", () => {
       expect(updated.userName).toBe("alice2");
       expect(userRepository.existsByUserName).toHaveBeenCalledWith("alice2", "user-1");
       expect(userRepository.save).toHaveBeenCalledWith(user);
+    });
+
+    it("throws ConflictException when the username is taken", async () => {
+      const user = new User("a@b.com", "alice");
+      user.id = "user-1";
+      userRepository.findById.mockResolvedValue(user);
+      userRepository.existsByUserName.mockResolvedValue(true);
+
+      await expect(service.updateUserName("user-1", "bob")).rejects.toBeInstanceOf(
+        ConflictException,
+      );
     });
 
     it("throws NotFoundException when the user does not exist", async () => {

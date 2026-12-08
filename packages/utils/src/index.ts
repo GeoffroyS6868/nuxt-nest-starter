@@ -5,4 +5,4 @@ export {
   getApiErrorMessage,
   getApiErrorStatus,
 } from "./api-error";
-export { hasPermission, isStaffUser } from "./staff";
+export { isAdmin } from "./role";

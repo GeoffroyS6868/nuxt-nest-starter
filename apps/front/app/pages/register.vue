@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import { getApiErrorMessage } from "~/utils/apiError";
-
-const config = useRuntimeConfig();
 const toast = useToast();
 const { t } = useI18n();
+const route = useRoute();
 const localePath = useLocalePath();
 
 interface RegisterState {
@@ -25,7 +23,7 @@ onMounted(async () => {
   if (user.value === undefined) {
     user.value = await getProfile();
   }
-  if (user.value) {
+  if (user.value && !isOAuthSignIn(route.query)) {
     await navigateTo(localePath("/"));
   }
 });
@@ -39,32 +37,27 @@ async function onSubmit(event: Event) {
   pending.value = true;
 
   try {
-    const res = await $fetch<{ success?: boolean }>(`${config.public.apiBase}/auth/signup`, {
-      method: "POST",
-      body: {
-        email: state.email.trim(),
-        userName: state.userName.trim(),
-        password: state.password,
-      },
-      credentials: "include",
+    const { data, error } = await useAuthClient().signUp.email({
+      email: state.email.trim(),
+      name: state.userName.trim(),
+      password: state.password,
     });
 
-    if (res.success === true) {
-      const user = useUser();
-      user.value = await getProfile();
-      await navigateTo(localePath("/"));
+    if (error) {
+      toast.add({
+        title: error.message ?? t("page.authentication.errors.signupFailed"),
+        color: "error",
+      });
       return;
     }
 
-    toast.add({
-      title: t("page.authentication.errors.signupFailed"),
-      color: "error",
-    });
-  } catch (error) {
-    toast.add({
-      title: getApiErrorMessage(error) ?? t("page.authentication.errors.signupFailed"),
-      color: "error",
-    });
+    if (followOAuthRedirect(data as OAuthRedirect | null)) {
+      return;
+    }
+
+    const user = useUser();
+    user.value = await getProfile();
+    await navigateTo(localePath("/"));
   } finally {
     pending.value = false;
   }
@@ -77,7 +70,7 @@ async function onSubmit(event: Event) {
       <h1 class="text-2xl font-semibold">{{ $t("page.authentication.register") }}</h1>
       <p class="text-muted mt-2 mb-6 text-sm">
         {{ $t("page.authentication.hasAccount") }}
-        <ULink class="text-primary" :to="$localePath('/login')">
+        <ULink class="text-primary" :to="{ path: $localePath('/login'), query: route.query }">
           {{ $t("page.authentication.login") }}
         </ULink>
       </p>

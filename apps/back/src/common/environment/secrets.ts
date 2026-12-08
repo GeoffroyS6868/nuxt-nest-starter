@@ -25,10 +25,14 @@ export function getDatabasePassword(): string {
   return readRequiredSecret("DB_PASSWORD", "starter_db_password", "Database password");
 }
 
-export function getJwtToken(): string {
-  const value = readRequiredSecret("JWT_KEY", "starter_jwt_key", "JWT key");
+export function getBetterAuthSecret(): string {
+  const value = readRequiredSecret(
+    "BETTER_AUTH_SECRET",
+    "starter_better_auth_secret",
+    "Better Auth secret",
+  );
   if (process.env.NODE_ENV === "production" && value.length < 32) {
-    throw new Error("JWT_KEY must be at least 32 characters in production.");
+    throw new Error("BETTER_AUTH_SECRET must be at least 32 characters in production.");
   }
   return value;
 }
@@ -41,19 +45,25 @@ export function getGoogleClientId(): string {
   return readOptionalSecret("GOOGLE_CLIENT_ID", "starter_google_id");
 }
 
-export function getGoogleRedirectUri(): string {
-  return process.env.GOOGLE_REDIRECT_URI ?? "http://localhost:4001/auth/google/callback";
-}
-
-export function getFrontUrl(): string {
-  const value = process.env.FRONT_URL;
+function readUrl(envName: string, developmentDefault: string): string {
+  const value = process.env[envName];
   if (value) {
-    return value;
+    return value.replace(/\/$/, "");
   }
   if (process.env.NODE_ENV === "production") {
-    throw new Error("FRONT_URL is required in production.");
+    throw new Error(`${envName} is required in production.`);
   }
-  return "http://localhost:4000";
+  return developmentDefault;
+}
+
+/** Public site origin: CORS, login and OAuth consent pages. */
+export function getFrontUrl(): string {
+  return readUrl("FRONT_URL", "http://localhost:4000");
+}
+
+/** Public API origin: Better Auth base URL, OAuth issuer and MCP resource. */
+export function getApiUrl(): string {
+  return readUrl("API_URL", "http://localhost:4001");
 }
 
 export function getCookieDomain(): string {

@@ -112,7 +112,7 @@ jobs:
       - name: Test
         run: pnpm --filter back test
         env:
-          JWT_KEY: test-jwt-key
+          BETTER_AUTH_SECRET: test-better-auth-secret
           FRONT_URL: http://localhost:4000
 
   frontend:

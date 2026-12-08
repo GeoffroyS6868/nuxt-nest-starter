@@ -1,29 +1,21 @@
 import { defineEntity, p } from "@mikro-orm/core";
 import { UserRepository } from "../user.repository";
-import type { StaffRole } from "./staff-access";
+import { DEFAULT_USER_ROLE, type UserRole } from "./user-role";
 
+/** Better Auth creates and signs in users; Nest reads them and edits the profile. */
 export class User {
   id!: string;
-  /** Pre-configured staff role; null = regular member. Permissions come from ROLE_PERMISSIONS. */
-  role: StaffRole | null = null;
+  role: UserRole = DEFAULT_USER_ROLE;
   email!: string;
+  emailVerified = false;
   userName!: string;
-  password!: string | null;
   avatarUrl: string | null;
   createdAt = new Date();
-  googleId: string | null;
+  updatedAt = new Date();
 
-  constructor(
-    email: string,
-    userName: string,
-    passwordhash: string | null = null,
-    googleId: string | null = null,
-    avatarUrl: string | null = null,
-  ) {
+  constructor(email: string, userName: string, avatarUrl: string | null = null) {
     this.email = email;
     this.userName = userName;
-    this.password = passwordhash;
-    this.googleId = googleId;
     this.avatarUrl = avatarUrl;
   }
 }
@@ -31,15 +23,14 @@ export class User {
 export const UserSchema = defineEntity({
   class: User,
   repository: () => UserRepository,
-  indexes: [{ properties: ["email"] }],
   properties: {
     id: p.uuid().primary().defaultRaw("gen_random_uuid()"),
-    role: p.string().nullable().hidden(),
-    email: p.string(),
+    role: p.string().$type<UserRole>().default(DEFAULT_USER_ROLE),
+    email: p.string().unique(),
+    emailVerified: p.boolean().default(false).hidden(),
     userName: p.string(),
-    password: p.string().nullable().hidden(),
     avatarUrl: p.string().nullable(),
     createdAt: p.datetime().type("timestamptz").defaultRaw("now()"),
-    googleId: p.string().nullable().hidden(),
+    updatedAt: p.datetime().type("timestamptz").defaultRaw("now()").hidden(),
   },
 });

@@ -87,7 +87,8 @@ Each skill contains the authoritative guidance for its domain.
 ## API
 
 - Frontend communicates only through the NestJS API.
-- Authentication uses httpOnly cookies (`access_token`).
+- Authentication uses Better Auth (`/auth/*` on the API) with an httpOnly session cookie.
+- AI agents use the OAuth-protected MCP endpoint (`POST /mcp`); add tools in `apps/back/src/mcp/`.
 
 ## Code Changes
 
